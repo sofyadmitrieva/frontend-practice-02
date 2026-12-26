@@ -11,9 +11,10 @@ function TaskCard({ task, onToggle, onUpdate, onDelete }) {
         <TaskForm
           task={task}
           submitLabel="Сохранить"
-          onSubmit={(changes) => {
-            onUpdate(task.id, changes)
-            setIsEditing(false)
+          onSubmit={async (changes) => {
+            const saved = await onUpdate(task.id, changes)
+            if (saved) setIsEditing(false)
+            return saved
           }}
           onCancel={() => setIsEditing(false)}
         />

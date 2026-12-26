@@ -6,16 +6,20 @@ function TaskForm({ task, submitLabel, onSubmit, onCancel }) {
   const [category, setCategory] = useState(task?.category ?? categories[0])
   const [priority, setPriority] = useState(task?.priority ?? 'medium')
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     if (!title.trim()) {
       setError('Введите название задачи.')
       return
     }
-    onSubmit({ title: title.trim(), category, priority })
     setError('')
-    if (!task) setTitle('')
+    setIsSaving(true)
+    const saved = await onSubmit({ title: title.trim(), category, priority })
+    setIsSaving(false)
+    // При ошибке оставляем текст в поле, чтобы не набирать его заново
+    if (saved && !task) setTitle('')
   }
 
   return (
@@ -40,7 +44,7 @@ function TaskForm({ task, submitLabel, onSubmit, onCancel }) {
           ))}
         </select>
       </label>
-      <button type="submit">{submitLabel}</button>
+      <button type="submit" disabled={isSaving}>{submitLabel}</button>
       {onCancel && (
         <button type="button" className="secondary" onClick={onCancel}>Отмена</button>
       )}

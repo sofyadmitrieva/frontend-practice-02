@@ -1,46 +1,63 @@
 import { useEffect, useState } from 'react'
-import { initialTasks } from './data'
+import { createItem, deleteItem, getItems, updateItem } from './api'
 import TaskForm from './components/TaskForm'
 import Filters from './components/Filters'
 import TaskCard from './components/TaskCard'
 import Stats from './components/Stats'
 
-const STORAGE_KEY = 'tracker-items'
 const defaultFilters = { search: '', category: 'all', status: 'all', sort: 'title' }
 const priorityOrder = { high: 0, medium: 1, low: 2 }
 
-function loadTasks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    return Array.isArray(saved) ? saved : initialTasks
-  } catch {
-    return initialTasks
-  }
-}
-
 function App() {
-  const [tasks, setTasks] = useState(loadTasks)
+  const [tasks, setTasks] = useState([])
   const [filters, setFilters] = useState(defaultFilters)
   const [tab, setTab] = useState('list')
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
-  }, [tasks])
+    getItems()
+      .then(setTasks)
+      .catch((e) => setError(e.message))
+      .finally(() => setIsLoading(false))
+  }, [])
+
+  // Выполняет запрос и показывает ошибку; true означает, что все получилось
+  async function run(action) {
+    setError('')
+    try {
+      await action()
+      return true
+    } catch (e) {
+      setError(e.message)
+      return false
+    }
+  }
 
   function addTask(data) {
-    setTasks([...tasks, { ...data, id: crypto.randomUUID(), done: false }])
+    return run(async () => {
+      const created = await createItem(data)
+      setTasks((current) => [...current, created])
+    })
   }
 
   function updateTask(id, changes) {
-    setTasks(tasks.map((task) => (task.id === id ? { ...task, ...changes } : task)))
+    return run(async () => {
+      const updated = await updateItem(id, changes)
+      setTasks((current) => current.map((task) => (task.id === id ? updated : task)))
+    })
   }
 
   function toggleTask(id) {
-    setTasks(tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task)))
+    const task = tasks.find((item) => item.id === id)
+    return updateTask(id, { done: !task.done })
   }
 
   function deleteTask(id) {
-    setTasks(tasks.filter((task) => task.id !== id))
+    return run(async () => {
+      await deleteItem(id)
+      setTasks((current) => current.filter((task) => task.id !== id))
+    })
   }
 
   // Список для показа вычисляется из данных и не хранится отдельно
@@ -63,7 +80,11 @@ function App() {
         <button type="button" aria-pressed={tab === 'stats'} onClick={() => setTab('stats')}>Статистика</button>
       </nav>
 
-      {tab === 'list' ? (
+      {error && <p className="error" role="alert">{error}</p>}
+
+      {isLoading ? (
+        <p role="status">Загрузка задач…</p>
+      ) : tab === 'list' ? (
         <>
           <h2>Новая задача</h2>
           <TaskForm submitLabel="Добавить" onSubmit={addTask} />
