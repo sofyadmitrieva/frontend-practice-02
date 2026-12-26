@@ -39,13 +39,26 @@ npm run build
 ## Структура
 
 ```
-app/src/
-  App.jsx            общее состояние, фильтрация и сохранение
-  data.js            категории, приоритеты и начальные задачи
-  index.css          оформление
-  components/
-    TaskForm.jsx     добавление и редактирование
-    Filters.jsx      поиск, фильтры и сортировка
-    TaskCard.jsx     карточка задачи
-    Stats.jsx        статистика
+frontend-practice-02/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml         сборка и публикация на GitHub Pages
+├── app/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Filters.jsx    поиск, фильтры и сортировка
+│   │   │   ├── Stats.jsx      статистика
+│   │   │   ├── TaskCard.jsx   карточка задачи
+│   │   │   └── TaskForm.jsx   добавление и редактирование
+│   │   ├── App.jsx            общее состояние, фильтрация и сохранение
+│   │   ├── data.js            категории, приоритеты и начальные задачи
+│   │   ├── index.css          оформление
+│   │   └── main.jsx           точка входа
+│   ├── index.html             HTML-страница приложения
+│   ├── package.json           зависимости и команды
+│   ├── package-lock.json      точные версии зависимостей
+│   └── vite.config.js         настройки Vite
+├── .gitignore
+└── README.md
+
 ```
